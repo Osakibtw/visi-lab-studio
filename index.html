@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>VISI LAB studio (Mobile SVG)</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #070709;
+    --border: #202024;
+    --border-hi: #f2f2f2;
+    --text: #f5f5f7;
+    --muted: #8e8e98;
+    --font-display: 'Barlow Condensed', 'Arial Narrow', 'Impact', system-ui, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    width: 100%;
+    background: var(--bg);
+  }
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    overflow: hidden;
+    transition: background 0.25s ease;
+    touch-action: pan-y;
+  }
+  .stage-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .stage-top-group {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .pill-btn {
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.62);
+    color: #f4f4f6;
+    border-radius: 999px;
+    height: 28px;
+    padding: 0 11px;
+    font-size: 10.5px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-btn.active {
+    border-color: #ffffff;
+    background: rgba(255,255,255,0.16);
+  }
+  .dot-green {
+    width: 8px; height: 8px; border-radius: 50%; background: #00b140; display: inline-block;
+  }
+  .hero-wrap {
+    width: 280px;
+    height: 290px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .stage-caption {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .stage-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+  .stage-sub {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+  }
+  .rail {
+    flex: 1;
+    padding: 16px 16px 28px;
+    border-top: 1px solid var(--border);
+    background: #000000;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .brand-main {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    color: #ffffff;
+  }
+  .brand-sub {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 24px;
+    color: #9be0d8;
+  }
+  .caption {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .sec-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e4e4e7;
+    margin: 0 0 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #666670;
+  }
+  .char-top {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 7px;
+  }
+  .char-bot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 75%;
+    margin: 0 auto;
+  }
+  .char-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: #060608;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 4px 6px;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .char-card.sel {
+    border-color: var(--border-hi);
+    color: #ffffff;
+    background: #101014;
+  }
+  .char-thumb {
+    width: 54px;
+    height: 50px;
+    display: block;
+  }
+  .feel-rows { display: flex; flex-direction: column; gap: 6px; }
+  .feel-row { display: grid; gap: 6px; }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 68%; margin: 0 auto; }
+  .feel-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #050507;
+    color: #b5b5bf;
+    font-family: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .feel-pill.sel {
+    border-color: var(--border-hi);
+    color: #ffffff;
+    background: #121216;
+  }
+  .fdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .act-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .act-pill {
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #050507;
+    color: #a8a8b3;
+    font-family: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .act-pill.sel {
+    border-color: var(--border-hi);
+    color: #ffffff;
+    background: #131317;
+  }
+  .gesture-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .colour-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cswatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    padding: 2px;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cswatch.sel { border-color: #ffffff; }
+  .cfill { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 2px;
+  }
+  .btn-o, .btn-s {
+    height: 40px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-o {
+    background: #050507;
+    border: 1px solid #303036;
+    color: #ffffff;
+  }
+  .btn-o.active {
+    border-color: #5ce192;
+    color: #9bf0be;
+    background: rgba(56,161,105,0.16);
+  }
+  .btn-s {
+    background: #ededf0;
+    border: 1px solid #ededf0;
+    color: #09090b;
+  }
+  .btn-s.active {
+    background: #1d1d22;
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+  /* All 7 Cast Grid */
+  .cast-grid {
+    width: 100%;
+    height: 100%;
+    padding: 46px 12px 58px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 122px;
+    gap: 8px;
+    overflow-y: auto;
+    align-content: start;
+  }
+  .cast-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 4px 6px;
+    cursor: pointer;
+    color: #f4f4f6;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  .cast-card.sel { border-color: #ffffff; }
+  .cast-svg { width: 92px; height: 92px; display: block; }
+  /* Clean Mode */
+  .app.clean .rail { display: none; }
+  .app.clean .stage { height: 100dvh; }
+  .app.clean .stage-caption { opacity: 0; }
+  /* Animations */
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0px) scale(1, 1); }
+    50% { transform: translateY(-13px) scale(0.97, 1.03); }
+  }
+  @keyframes tremble {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, -1px); }
+  }
+  @keyframes speakPulse {
+    0%, 100% { transform: scale(1, 1) translateY(0); }
+    35% { transform: scale(1.03, 0.98) translateY(3px); }
+    65% { transform: scale(0.98, 1.04) translateY(-4px); }
+  }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+  }
+  @keyframes gestNod {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(14px); }
+    65% { transform: translateY(-6px); }
+  }
+  @keyframes gestShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-14px); }
+    45% { transform: translateX(14px); }
+    70% { transform: translateX(-8px); }
+  }
+  @keyframes gestTilt {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(15deg); }
+  }
+  @keyframes gestGlance {
+    0%, 100% { transform: translateX(0); }
+    40% { transform: translateX(16px); }
+  }
+  .anim-breathe { animation: breathe 3.6s ease-in-out infinite; transform-origin: 100px 100px; }
+  .anim-bounce { animation: bounce 0.72s ease-in-out infinite; transform-origin: 100px 100px; }
+  .anim-tremble { animation: tremble 0.14s linear infinite; transform-origin: 100px 100px; }
+  .anim-speak { animation: speakPulse 0.42s ease-in-out infinite; transform-origin: 100px 100px; }
+  .eye-blink { animation: blink 4.4s infinite; transform-origin: center; transform-box: fill-box; }
+  .g-nod { animation: gestNod 0.55s ease; transform-origin: 100px 100px; }
+  .g-shake { animation: gestShake 0.55s ease; transform-origin: 100px 100px; }
+  .g-tilt { animation: gestTilt 0.65s ease; transform-origin: 100px 100px; }
+  .g-glance { animation: gestGlance 0.6s ease; transform-origin: 100px 100px; }
+
+  @media (min-width: 900px) {
+    .app { flex-direction: row; height: 100dvh; overflow: hidden; }
+    .rail { order: 1; width: 390px; flex: none; border-top: none; border-right: 1px solid var(--border); overflow-y: auto; }
+    .stage { order: 2; flex: 1; height: 100dvh; }
+    .hero-wrap { width: 440px; height: 460px; }
+    .stage-name { font-size: 40px; }
+    .cast-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(170px, 1fr); padding: 64px 28px 80px; }
+    .cast-svg { width: 140px; height: 140px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- HERO STAGE (pre-rendered Sprout SVG visible even at frame 0!) -->
+  <main class="stage" id="stage">
+    <div class="stage-top">
+      <div class="stage-top-group">
+        <span class="pill-btn active" style="cursor:default">SVG Live</span>
+        <button class="pill-btn" id="btnGreen" type="button"><span class="dot-green"></span>Green</button>
+      </div>
+      <div class="stage-top-group">
+        <button class="pill-btn" id="btnClean" type="button">Clean</button>
+      </div>
+    </div>
+
+    <div class="hero-wrap" id="heroWrap">
+      <!-- Static initial Sprout SVG so frame 0 always shows the character -->
+      <svg class="hero-svg" viewBox="0 0 200 220" role="img" aria-label="Sprout">
+        <defs>
+          <linearGradient id="initHead" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#b88cf5"/>
+            <stop offset="52%" stop-color="#57d4e6"/>
+            <stop offset="100%" stop-color="#c2f573"/>
+          </linearGradient>
+          <linearGradient id="initBody" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stop-color="#99f094"/>
+            <stop offset="50%" stop-color="#66c7f0"/>
+            <stop offset="92%" stop-color="#9e8ff5" stop-opacity="0.1"/>
+          </linearGradient>
+          <filter id="initGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="8" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#initGlow)">
+          <path d="M88 122 C68 128, 56 158, 50 198 L150 198 C144 158, 132 128, 112 122 Z" fill="url(#initBody)"/>
+          <g transform="rotate(11 100 84)">
+            <ellipse cx="100" cy="84" rx="46" ry="49" fill="url(#initHead)"/>
+            <ellipse cx="83" cy="86" rx="7.5" ry="9" fill="#ffffff"/>
+            <ellipse cx="115" cy="86" rx="9" ry="11" fill="#ffffff"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="stage-caption">
+      <h2 class="stage-name" id="stageName">SPROUT</h2>
+      <p class="stage-sub" id="stageSub">Curious · Idle</p>
+    </div>
+  </main>
+
+  <!-- CONTROLS -->
+  <aside class="rail">
+    <div>
+      <div class="brand-row">
+        <h1 class="brand"><span class="brand-main">VISI LAB</span><span class="brand-sub">studio</span></h1>
+      </div>
+      <p class="caption">Universal SVG edition · works in any phone viewer</p>
+    </div>
+
+    <section>
+      <div class="sec-title"><span>Character</span><span class="sec-meta" id="charMeta">Sprout</span></div>
+      <div class="char-top" id="charTop"></div>
+      <div class="char-bot" id="charBot"></div>
+    </section>
+
+    <section>
+      <div class="sec-title"><span>Feeling</span><span class="sec-meta">11 moods</span></div>
+      <div class="feel-rows" id="feelRows"></div>
+    </section>
+
+    <section>
+      <div class="sec-title"><span>Activity</span><span class="sec-meta">5 states</span></div>
+      <div class="act-row" id="actRow"></div>
+    </section>
+
+    <section>
+      <div class="sec-title"><span>Gestures</span><span class="sec-meta">tap to fire</span></div>
+      <div class="gesture-row" id="gestRow"></div>
+    </section>
+
+    <section>
+      <div class="sec-title"><span>Colour</span><span class="sec-meta" id="colMeta">Natural</span></div>
+      <div class="colour-row" id="colRow"></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn-o" id="btnTalk" type="button">Talk</button>
+      <button class="btn-s" id="btnAll" type="button">Launch all</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var CHARACTERS = [
+    { id: 'keeper', label: 'Keeper', head: 'small', body: 'mountain' },
+    { id: 'visitor', label: 'Visitor', head: 'capsule', body: 'slight' },
+    { id: 'sprout', label: 'Sprout', head: 'big', body: 'slight' },
+    { id: 'sentinel', label: 'Sentinel', head: 'block', body: 'square' },
+    { id: 'lantern', label: 'Lantern', head: 'pebble', body: 'column' },
+    { id: 'flame', label: 'Flame', head: 'drop', body: 'taper' },
+    { id: 'warden', label: 'Warden', head: 'dome', body: 'square' }
+  ];
+
+  var FEELINGS = [
+    [
+      { id: 'calm', label: 'Calm', dot: '#4f86f7' },
+      { id: 'warm', label: 'Warm', dot: '#f0829e' },
+      { id: 'curious', label: 'Curious', dot: '#62c4e8' }
+    ],
+    [
+      { id: 'unsure', label: 'Unsure', dot: '#b6b0c4' },
+      { id: 'delighted', label: 'Delighted', dot: '#ff9666' },
+      { id: 'startled', label: 'Startled', dot: '#e9f6ff' }
+    ],
+    [
+      { id: 'angry', label: 'Angry', dot: '#f14336' },
+      { id: 'deflated', label: 'Deflated', dot: '#7d8ab0' },
+      { id: 'docile', label: 'Docile', dot: '#57c98e' }
+    ],
+    [
+      { id: 'disdainful', label: 'Disdainful', dot: '#9a68bd' },
+      { id: 'neutral', label: 'Neutral', dot: '#dcd0a2' }
+    ]
+  ];
+
+  var FEEL_CFG = {
+    calm:       { h: ['#334dc7','#428cf5','#ade6ff'], b: ['#8cccfb','#5c8ff0','#5766db'], roll: 0,  eye: 'round',    s: 1.0,  sp: '' },
+    warm:       { h: ['#c49ef7','#f0829e','#ffe675'], b: ['#ffbe85','#f0829e','#a38ef0'], roll: 4,  eye: 'smile',    s: 1.1,  sp: '' },
+    curious:    { h: ['#b88cf5','#57d4e6','#c2f573'], b: ['#99f094','#66c7f0','#9e8ff5'], roll: 12, eye: 'curious',  s: 1.05, sp: '' },
+    unsure:     { h: ['#bdbad0','#adb3c7','#d1cf99'], b: ['#c2cca3','#adb3cc','#a3a8d6'], roll: -6, eye: 'unsure',   s: 0.96, sp: '' },
+    delighted:  { h: ['#ff8fc2','#ffa840','#fff25c'], b: ['#ffdb42','#ff945c','#ff7aa8'], roll: 0,  eye: 'delight',  s: 1.2,  sp: '' },
+    startled:   { h: ['#f5faff','#b3e6fa','#f2f28f'], b: ['#f5f5b3','#c2ebf5','#dbe6ff'], roll: 0,  eye: 'wide',     s: 1.32, sp: 'startled' },
+    angry:      { h: ['#ffcc42','#fa471f','#9e0d38'], b: ['#cc1a29','#ed3d1f','#990f3d'], roll: 0,  eye: 'angry',    s: 1.12, sp: 'angry' },
+    deflated:   { h: ['#808fb3','#6b80a8','#859999'], b: ['#809499','#7080a3','#667099'], roll: 6,  eye: 'sad',      s: 0.92, sp: 'drops' },
+    docile:     { h: ['#4dad85','#73cc8f','#ccf2bd'], b: ['#b8ebad','#70c794','#57a88f'], roll: 0,  eye: 'small',    s: 0.85, sp: '' },
+    disdainful: { h: ['#5c3894','#87409e','#c78acc'], b: ['#b875bd','#80429e','#5c3885'], roll: -4, eye: 'flat',     s: 1.0,  sp: '' },
+    neutral:    { h: ['#b8a375','#d6c796','#ebe0b8'], b: ['#e6d9a8','#d1bf8f','#bda880'], roll: 0,  eye: 'round',    s: 1.02, sp: '' }
+  };
+
+  var ACTIVITIES = [
+    { id: 'idle', label: 'Idle' },
+    { id: 'listening', label: 'Listen' },
+    { id: 'thinking', label: 'Think' },
+    { id: 'speaking', label: 'Speak' },
+    { id: 'working', label: 'Work' }
+  ];
+
+  var SWATCHES = [
+    { id: 'auto', label: 'Natural', hex: null, bg: 'conic-gradient(#ff5d8f,#ff9e44,#ffe14d,#56e37d,#3ad7c9,#3b82f6,#9d6bff,#ff5d8f)' },
+    { id: 'coral', label: 'Coral', hex: '#ff4f87', bg: '#ff4f87' },
+    { id: 'orange', label: 'Orange', hex: '#ff8a3d', bg: '#ff8a3d' },
+    { id: 'yellow', label: 'Yellow', hex: '#ffd845', bg: '#ffd845' },
+    { id: 'green', label: 'Green', hex: '#52e368', bg: '#52e368' },
+    { id: 'teal', label: 'Teal', hex: '#38d9c8', bg: '#38d9c8' },
+    { id: 'blue', label: 'Blue', hex: '#2e8fff', bg: '#2e8fff' },
+    { id: 'violet', label: 'Violet', hex: '#8f72ff', bg: '#8f72ff' },
+    { id: 'pearl', label: 'Pearl', hex: '#f2f2f2', bg: '#f2f2f2' }
+  ];
+
+  var state = {
+    charId: 'sprout',
+    feeling: 'curious',
+    activity: 'idle',
+    swatch: 'auto',
+    green: false,
+    clean: false,
+    all: false,
+    gazeX: 0,
+    gazeY: 0,
+    gesture: ''
+  };
+
+  var uid = 0;
+
+  function mixHex(a, b, t) {
+    var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    var r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t);
+    var g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t);
+    var bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t);
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1);
+  }
+
+  function tint(hex) {
+    var sw = SWATCHES.find(function (s) { return s.id === state.swatch; });
+    if (!sw || !sw.hex) return hex;
+    return mixHex(hex, sw.hex, 0.44);
+  }
+
+  function headSvg(type) {
+    switch (type) {
+      case 'small':   return '<ellipse cx="100" cy="96" rx="30" ry="27"/>';
+      case 'capsule': return '<rect x="74" y="34" width="52" height="92" rx="26"/>';
+      case 'big':     return '<ellipse cx="100" cy="84" rx="46" ry="49"/>';
+      case 'block':   return '<rect x="60" y="54" width="80" height="66" rx="18"/>';
+      case 'pebble':  return '<ellipse cx="100" cy="88" rx="41" ry="33"/>';
+      case 'drop':    return '<path d="M100 32 C126 62, 137 98, 125 117 Q100 132 75 117 C63 98, 74 62, 100 32 Z"/>';
+      case 'dome':    return '<path d="M62 110 C62 56, 82 44, 100 44 C118 44, 138 56, 138 110 Q100 124 62 110 Z"/>';
+      default:        return '<ellipse cx="100" cy="84" rx="46" ry="49"/>';
+    }
+  }
+
+  function bodyPath(type) {
+    switch (type) {
+      case 'mountain': return 'M84 114 C46 122, 32 152, 28 202 L172 202 C168 152, 154 122, 116 114 Z';
+      case 'column':   return 'M78 114 L122 114 C128 114, 130 120, 130 128 L130 202 L70 202 L70 128 C70 120, 72 114, 78 114 Z';
+      case 'square':   return 'M84 114 L46 120 Q36 124 36 140 L34 202 L166 202 L164 140 Q164 124 154 120 L116 114 Z';
+      case 'taper':    return 'M90 118 C72 136, 62 162, 54 202 L146 202 C138 162, 128 136, 110 118 Z';
+      default:         return 'M88 120 C68 126, 56 156, 50 202 L150 202 C144 156, 132 126, 112 120 Z';
+    }
+  }
+
+  function eyeYFor(head) {
+    if (head === 'small') return 94;
+    if (head === 'capsule') return 74;
+    if (head === 'drop') return 92;
+    return 86;
+  }
+
+  function eyesSvg(cfg, head, gx, gy, still) {
+    var ey = eyeYFor(head) + gy * 7;
+    var sep = head === 'small' ? 13 : head === 'capsule' ? 11 : 17;
+    var lx = 100 - sep + gx * 9;
+    var rx = 100 + sep + gx * 9;
+    var sc = cfg.s * (head === 'small' ? 0.72 : 1);
+    var blinkCls = still ? '' : 'eye-blink';
+    var baseRx = 8 * sc;
+    var baseRy = (head === 'capsule' ? 12 : 9) * sc;
+
+    if (cfg.eye === 'smile' || cfg.eye === 'delight') {
+      var h = cfg.eye === 'delight' ? 1.1 : 0.9;
+      return '<g class="' + blinkCls + '" fill="#ffffff">' +
+        '<path d="M' + (lx - 11*sc) + ' ' + (ey + 4) + ' Q' + lx + ' ' + (ey - 12*sc*h) + ' ' + (lx + 11*sc) + ' ' + (ey + 4) + ' Z"/>' +
+        '<path d="M' + (rx - 11*sc) + ' ' + (ey + 4) + ' Q' + rx + ' ' + (ey - 12*sc*h) + ' ' + (rx + 11*sc) + ' ' + (ey + 4) + ' Z"/>' +
+      '</g>';
+    }
+    if (cfg.eye === 'angry') {
+      return '<g class="' + blinkCls + '" fill="#ffffff">' +
+        '<path d="M' + (lx - 10*sc) + ' ' + (ey - 5*sc) + ' L' + (lx + 10*sc) + ' ' + (ey + 2*sc) + ' A' + (9*sc) + ' ' + (9*sc) + ' 0 0 1 ' + (lx - 10*sc) + ' ' + (ey - 5*sc) + ' Z"/>' +
+        '<path d="M' + (rx + 10*sc) + ' ' + (ey - 5*sc) + ' L' + (rx - 10*sc) + ' ' + (ey + 2*sc) + ' A' + (9*sc) + ' ' + (9*sc) + ' 0 0 0 ' + (rx + 10*sc) + ' ' + (ey - 5*sc) + ' Z"/>' +
+      '</g>';
+    }
+    if (cfg.eye === 'sad' || cfg.eye === 'unsure') {
+      return '<g class="' + blinkCls + '" fill="#ffffff">' +
+        '<path d="M' + (lx - 10*sc) + ' ' + (ey + 2*sc) + ' L' + (lx + 10*sc) + ' ' + (ey - 5*sc) + ' A' + (9*sc) + ' ' + (9*sc) + ' 0 0 1 ' + (lx - 10*sc) + ' ' + (ey + 2*sc) + ' Z"/>' +
+        '<path d="M' + (rx + 10*sc) + ' ' + (ey + 2*sc) + ' L' + (rx - 10*sc) + ' ' + (ey - 5*sc) + ' A' + (9*sc) + ' ' + (9*sc) + ' 0 0 0 ' + (rx + 10*sc) + ' ' + (ey + 2*sc) + ' Z"/>' +
+      '</g>';
+    }
+    if (cfg.eye === 'flat') {
+      return '<g class="' + blinkCls + '" fill="#ffffff">' +
+        '<path d="M' + (lx - 10*sc) + ' ' + (ey - 1) + ' L' + (lx + 10*sc) + ' ' + (ey - 1) + ' A' + (9*sc) + ' ' + (8*sc) + ' 0 0 1 ' + (lx - 10*sc) + ' ' + (ey - 1) + ' Z"/>' +
+        '<path d="M' + (rx - 10*sc) + ' ' + (ey - 1) + ' L' + (rx + 10*sc) + ' ' + (ey - 1) + ' A' + (9*sc) + ' ' + (8*sc) + ' 0 0 1 ' + (rx - 10*sc) + ' ' + (ey - 1) + ' Z"/>' +
+      '</g>';
+    }
+    var rScale = cfg.eye === 'curious' ? 1.18 : 1;
+    var lScale = cfg.eye === 'curious' ? 0.86 : 1;
+    return '<g class="' + blinkCls + '" fill="#ffffff">' +
+      '<ellipse cx="' + lx + '" cy="' + ey + '" rx="' + (baseRx * lScale) + '" ry="' + (baseRy * lScale) + '"/>' +
+      '<ellipse cx="' + rx + '" cy="' + ey + '" rx="' + (baseRx * rScale) + '" ry="' + (baseRy * rScale) + '"/>' +
+    '</g>';
+  }
+
+  function spikesSvg(type, c0, c2) {
+    if (type === 'angry') {
+      return '<g fill="' + c0 + '">' +
+        '<polygon points="62,56 54,28 74,48"/>' +
+        '<polygon points="78,48 80,18 92,45"/>' +
+        '<polygon points="94,45 100,14 106,45"/>' +
+        '<polygon points="108,45 120,18 122,48"/>' +
+        '<polygon points="126,48 146,28 138,56"/>' +
+      '</g>';
+    }
+    if (type === 'startled') {
+      return '<g stroke="' + c2 + '" stroke-width="3.5" stroke-linecap="round">' +
+        '<line x1="60" y1="46" x2="46" y2="28"/>' +
+        '<line x1="80" y1="36" x2="74" y2="16"/>' +
+        '<line x1="100" y1="32" x2="100" y2="10"/>' +
+        '<line x1="120" y1="36" x2="126" y2="16"/>' +
+        '<line x1="140" y1="46" x2="154" y2="28"/>' +
+      '</g>';
+    }
+    if (type === 'drops') {
+      return '<g fill="' + c2 + '">' +
+        '<ellipse cx="82" cy="136" rx="4" ry="7"/>' +
+        '<ellipse cx="100" cy="142" rx="4" ry="7"/>' +
+        '<ellipse cx="118" cy="136" rx="4" ry="7"/>' +
+      '</g>';
+    }
+    return '';
+  }
+
+  function buildVisiSvg(ch, feelId, actId, opts) {
+    opts = opts || {};
+    var still = !!opts.still;
+    var cfg = FEEL_CFG[feelId] || FEEL_CFG.curious;
+    var id = 'v' + (++uid);
+    var h0 = tint(cfg.h[0]), h1 = tint(cfg.h[1]), h2 = tint(cfg.h[2]);
+    var b0 = tint(cfg.b[0]), b1 = tint(cfg.b[1]), b2 = tint(cfg.b[2]);
+    var gx = still ? 0 : state.gazeX;
+    var gy = still ? 0 : state.gazeY;
+    var roll = cfg.roll + (actId === 'thinking' && !still ? 8 : 0) + gx * 5;
+    var animCls = '';
+    if (!still) {
+      if (state.gesture === 'nod') animCls = 'g-nod';
+      else if (state.gesture === 'shake') animCls = 'g-shake';
+      else if (state.gesture === 'tilt') animCls = 'g-tilt';
+      else if (state.gesture === 'glance') animCls = 'g-glance';
+      else if (actId === 'speaking') animCls = 'anim-speak';
+      else if (feelId === 'delighted') animCls = 'anim-bounce';
+      else if (feelId === 'angry') animCls = 'anim-tremble';
+      else animCls = 'anim-breathe';
+    }
+    var inner;
+    if (!still && actId === 'working') {
+      inner = '<g class="' + animCls + '">' +
+        '<circle cx="100" cy="108" r="46" fill="url(#' + id + 'hg)"/>' +
+        '<circle cx="84" cy="108" r="7.5" fill="#fff"/>' +
+        '<circle cx="116" cy="108" r="7.5" fill="#fff"/>' +
+      '</g>';
+    } else {
+      inner =
+        '<g class="' + animCls + '">' +
+          '<g mask="url(#' + id + 'm)" transform="translate(' + (gx * 5) + ',0)">' +
+            '<path d="' + bodyPath(ch.body) + '" fill="url(#' + id + 'bg)"/>' +
+            '<path d="' + bodyPath(ch.body) + '" fill="url(#' + id + 'dots)" opacity="0.28"/>' +
+          '</g>' +
+          '<g transform="translate(' + (gx * 9) + ',' + (gy * 4) + ') rotate(' + roll + ' 100 88)">' +
+            spikesSvg(cfg.sp, h0, h2) +
+            '<g fill="url(#' + id + 'hg)">' + headSvg(ch.head) + '</g>' +
+            '<g fill="url(#' + id + 'dots)" opacity="0.22">' + headSvg(ch.head) + '</g>' +
+            eyesSvg(cfg, ch.head, gx, gy, still) +
+          '</g>' +
+        '</g>';
+    }
+    return '<svg class="' + (opts.cls || 'hero-svg') + '" viewBox="0 0 200 212" role="img" aria-label="' + ch.label + '">' +
+      '<defs>' +
+        '<linearGradient id="' + id + 'hg" x1="0.15" y1="0" x2="0.85" y2="1">' +
+          '<stop offset="0%" stop-color="' + h0 + '"/>' +
+          '<stop offset="52%" stop-color="' + h1 + '"/>' +
+          '<stop offset="100%" stop-color="' + h2 + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'bg" x1="0.5" y1="0" x2="0.5" y2="1">' +
+          '<stop offset="0%" stop-color="' + b0 + '"/>' +
+          '<stop offset="55%" stop-color="' + b1 + '"/>' +
+          '<stop offset="100%" stop-color="' + b2 + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'fade" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#fff"/>' +
+          '<stop offset="68%" stop-color="#fff"/>' +
+          '<stop offset="96%" stop-color="#000"/>' +
+        '</linearGradient>' +
+        '<mask id="' + id + 'm"><rect x="0" y="100" width="200" height="106" fill="url(#' + id + 'fade)"/></mask>' +
+        '<pattern id="' + id + 'dots" width="7" height="7" patternUnits="userSpaceOnUse">' +
+          '<circle cx="2" cy="2" r="1.05" fill="#fff"/>' +
+          '<circle cx="5.5" cy="5.5" r="0.95" fill="#fff"/>' +
+        '</pattern>' +
+        '<filter id="' + id + 'gl" x="-28%" y="-28%" width="156%" height="156%">' +
+          '<feGaussianBlur stdDeviation="' + (still ? 3.5 : 6.5) + '" result="g"/>' +
+          '<feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+        '</filter>' +
+      '</defs>' +
+      '<g filter="url(#' + id + 'gl)">' + inner + '</g>' +
+    '</svg>';
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function render() {
+    var app = document.getElementById('app');
+    var stage = document.getElementById('stage');
+    app.className = 'app' + (state.clean ? ' clean' : '');
+    stage.style.background = state.green ? '#00b140' : '#000000';
+    document.getElementById('btnGreen').className = 'pill-btn' + (state.green ? ' active' : '');
+    document.getElementById('btnClean').textContent = state.clean ? 'Controls' : 'Clean';
+
+    var curChar = CHARACTERS.find(function (c) { return c.id === state.charId; }) || CHARACTERS[2];
+    document.getElementById('charMeta').textContent = curChar.label;
+    document.getElementById('stageName').textContent = state.all ? 'ALL 7 CAST' : curChar.label.toUpperCase();
+    document.getElementById('stageSub').textContent = cap(state.feeling) + ' · ' + cap(state.activity);
+
+    var hw = document.getElementById('heroWrap');
+    if (state.all) {
+      hw.className = 'cast-grid';
+      hw.innerHTML = CHARACTERS.map(function (c) {
+        return '<button type="button" class="cast-card' + (c.id === state.charId ? ' sel' : '') + '" data-pick="' + c.id + '">' +
+          buildVisiSvg(c, state.feeling, state.activity, { cls: 'cast-svg' }) +
+          '<span>' + c.label.toUpperCase() + '</span></button>';
+      }).join('');
+      hw.querySelectorAll('[data-pick]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          state.charId = el.getAttribute('data-pick');
+          state.all = false;
+          render();
+        });
+      });
+    } else {
+      hw.className = 'hero-wrap';
+      hw.innerHTML = buildVisiSvg(curChar, state.feeling, state.activity, { cls: 'hero-svg' });
+    }
+
+    // Character cards
+    function cardHtml(c) {
+      return '<button type="button" class="char-card' + (c.id === state.charId ? ' sel' : '') + '" data-char="' + c.id + '">' +
+        buildVisiSvg(c, 'calm', 'idle', { still: true, cls: 'char-thumb' }) +
+        '<span>' + c.label + '</span></button>';
+    }
+    document.getElementById('charTop').innerHTML = CHARACTERS.slice(0, 4).map(cardHtml).join('');
+    document.getElementById('charBot').innerHTML = CHARACTERS.slice(4).map(cardHtml).join('');
+    document.querySelectorAll('[data-char]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.charId = el.getAttribute('data-char');
+        state.all = false;
+        render();
+      });
+    });
+
+    // Feelings
+    document.getElementById('feelRows').innerHTML = FEELINGS.map(function (row) {
+      return '<div class="feel-row ' + (row.length === 2 ? 'cols-2' : 'cols-3') + '">' +
+        row.map(function (f) {
+          return '<button type="button" class="feel-pill' + (state.feeling === f.id ? ' sel' : '') + '" data-feel="' + f.id + '">' +
+            '<span class="fdot" style="background:' + f.dot + '"></span>' + f.label + '</button>';
+        }).join('') + '</div>';
+    }).join('');
+    document.querySelectorAll('[data-feel]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.feeling = el.getAttribute('data-feel');
+        render();
+      });
+    });
+
+    // Activities
+    document.getElementById('actRow').innerHTML = ACTIVITIES.map(function (a) {
+      return '<button type="button" class="act-pill' + (state.activity === a.id ? ' sel' : '') + '" data-act="' + a.id + '">' + a.label + '</button>';
+    }).join('');
+    document.querySelectorAll('[data-act]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.activity = el.getAttribute('data-act');
+        render();
+      });
+    });
+
+    // Colours
+    var sw = SWATCHES.find(function (s) { return s.id === state.swatch; }) || SWATCHES[0];
+    document.getElementById('colMeta').textContent = sw.label;
+    document.getElementById('colRow').innerHTML = SWATCHES.map(function (s) {
+      return '<button type="button" class="cswatch' + (state.swatch === s.id ? ' sel' : '') + '" data-col="' + s.id + '" aria-label="' + s.label + '">' +
+        '<span class="cfill" style="background:' + s.bg + '"></span></button>';
+    }).join('');
+    document.querySelectorAll('[data-col]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.swatch = el.getAttribute('data-col');
+        render();
+      });
+    });
+
+    // Buttons
+    var bt = document.getElementById('btnTalk');
+    bt.className = 'btn-o' + (state.activity === 'speaking' ? ' active' : '');
+    bt.textContent = state.activity === 'speaking' ? 'Stop Talk' : 'Talk';
+    var ba = document.getElementById('btnAll');
+    ba.className = 'btn-s' + (state.all ? ' active' : '');
+    ba.textContent = state.all ? 'Single view' : 'Launch all';
+  }
+
+  // Gestures
+  document.getElementById('gestRow').innerHTML = [
+    { id: 'nod', label: 'Nod' },
+    { id: 'shake', label: 'Shake' },
+    { id: 'tilt', label: 'Tilt' },
+    { id: 'glance', label: 'Glance' }
+  ].map(function (g) {
+    return '<button type="button" class="act-pill" data-g="' + g.id + '">' + g.label + '</button>';
+  }).join('');
+  document.querySelectorAll('[data-g]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      state.gesture = el.getAttribute('data-g');
+      render();
+      setTimeout(function () { state.gesture = ''; render(); }, 650);
+    });
+  });
+
+  document.getElementById('btnGreen').addEventListener('click', function () {
+    state.green = !state.green;
+    render();
+  });
+  document.getElementById('btnClean').addEventListener('click', function () {
+    state.clean = !state.clean;
+    render();
+  });
+  document.getElementById('btnTalk').addEventListener('click', function () {
+    state.activity = state.activity === 'speaking' ? 'idle' : 'speaking';
+    render();
+  });
+  document.getElementById('btnAll').addEventListener('click', function () {
+    state.all = !state.all;
+    render();
+  });
+
+  // Touch / pointer gaze tracking on stage
+  var stageEl = document.getElementById('stage');
+  function updateGaze(e) {
+    var pt = e.touches ? e.touches[0] : e;
+    if (!pt) return;
+    var r = stageEl.getBoundingClientRect();
+    state.gazeX = Math.max(-1, Math.min(1, ((pt.clientX - (r.left + r.width / 2)) / (r.width * 0.45))));
+    state.gazeY = Math.max(-1, Math.min(1, ((pt.clientY - (r.top + r.height / 2)) / (r.height * 0.45))));
+    if (!state.all) render();
+  }
+  stageEl.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.buttons) updateGaze(e); });
+  stageEl.addEventListener('pointerdown', updateGaze);
+
+  render();
+})();
+</script>
+</body>
+</html>

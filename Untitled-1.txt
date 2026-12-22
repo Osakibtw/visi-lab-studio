@@ -1,0 +1,16 @@
+Assertion failed: Ok [File:C:\Users\Natha\Documents\Codex\2026-12-21\im-going-to-use-to-make\work\Forge\Source\Forge\BuildArena.inl] [Line: 88] 
+Save failed ../../../../../Documents/Codex/2026-12-21/im-going-to-use-to-make/work/Forge/Content/Training/GASPCombat/A_SwordRun.uasset
+
+
+0x00007fff13d43118 UnrealEditor-Core.dll!UnknownFunction []
+0x00000283052d14b1 UnrealEditor-Forge.dll!Save() [C:\Users\Natha\Documents\Codex\2026-12-21\im-going-to-use-to-make\work\Forge\Source\Forge\BuildArena.inl:88]
+0x00000283052c8357 UnrealEditor-Forge.dll!MakeCarry() [C:\Users\Natha\Documents\Codex\2026-12-21\im-going-to-use-to-make\work\Forge\Source\Forge\Carry.inl:44]
+0x00000283052c631b UnrealEditor-Forge.dll!UForgeCommandlet::Main() [C:\Users\Natha\Documents\Codex\2026-12-21\im-going-to-use-to-make\work\Forge\Source\Forge\Forge.cpp:12]
+0x00007ff6bc7ff91b UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff6bc80a802 UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff6bc7fe84b UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff6bc7feb9a UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff6bc806716 UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff6bc819fa4 UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff6bc81c822 UnrealEditor-Cmd.exe!UnknownFunction []
+0x00007ff876b6dda7 KERNEL32.DLL!UnknownFunction []

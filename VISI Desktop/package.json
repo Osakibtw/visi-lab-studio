@@ -1,0 +1,42 @@
+{
+  "name": "visi-voice-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4175 --strictPort",
+    "build": "vite build",
+    "desktop": "electron .",
+    "package": "vite build && electron-builder --win --dir"
+  },
+  "dependencies": {
+    "gifenc": "^1.0.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "vite": "6.4.6"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "description": "Animated VISI character for videos",
+  "author": "VISI Voice",
+  "main": "main.cjs",
+  "build": {
+    "appId": "local.visivoice.desktop",
+    "productName": "VISI Voice",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ]
+    }
+  }
+}
