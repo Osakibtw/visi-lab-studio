@@ -1,6 +1,7 @@
 node_modules/
 dist/
 release/
+release-updated/
 .DS_Store
 Thumbs.db
 *.log
